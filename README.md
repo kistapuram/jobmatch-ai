@@ -46,7 +46,7 @@ An end-to-end AI job matching, ATS resume analysis, and career-coaching web appl
 
 ## Deploy on Render
 
-This project includes a root-level [`render.yaml`](render.yaml) Blueprint configured for a Python Web Service + managed PostgreSQL database.
+This project includes a root-level [`render.yaml`](render.yaml) Blueprint configured for a Python Web Service. The PostgreSQL database is hosted separately on [Neon](https://neon.tech).
 
 ### Step 1: Push Project to GitHub
 Initialize Git inside this project directory (not a parent folder) and push to a GitHub repository:
@@ -63,15 +63,16 @@ git push -u origin main
 ### Step 2: Deploy Blueprint on Render
 1. In the [Render Dashboard](https://dashboard.render.com), click **New → Blueprint**.
 2. Connect your GitHub repository — Render automatically detects `render.yaml`.
-3. When prompted for `GEMINI_API_KEY`, paste your Gemini API key (`GEMINI_MODEL` is pre-set to `gemini-3.5-flash-lite`).
-4. Click **Apply**. Render provisions PostgreSQL, installs dependencies, runs `gunicorn`, and checks `/health`.
+3. Create a free project on [Neon](https://neon.tech), copy its connection string and paste it when prompted for `DATABASE_URL`. If it is left empty, the app uses SQLite, which Render's free plan wipes on every restart.
+4. When prompted for `GEMINI_API_KEY`, paste your Gemini API key (`GEMINI_MODEL` is pre-set to `gemini-3.5-flash-lite`).
+5. Click **Apply**. Render installs dependencies, runs `gunicorn`, and checks `/health`.
 
 ### Manual Render Web Service Settings (if not using Blueprint)
 - **Root Directory:** *(leave blank)*
 - **Build Command:** `pip install -r requirements.txt`
 - **Start Command:** `gunicorn --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT app:app`
 - **Health Check Path:** `/health`
-- **Environment Variables:** `PYTHON_VERSION=3.11.11`, `SECRET_KEY`, `DATABASE_URL` (Internal Postgres URL), `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`
+- **Environment Variables:** `PYTHON_VERSION=3.11.11`, `SECRET_KEY`, `DATABASE_URL` (Neon connection string), `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`
 
 ---
 
