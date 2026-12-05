@@ -1,0 +1,329 @@
+/* Jobify Figma-style Design System — clean light job portal (Plus Jakarta Sans) */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg-primary: #F6F7FB;
+  --bg-secondary: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --border-color: #E6E8F0;
+  --border-hover: #C7D2FE;
+  --primary: #4F46E5;
+  --primary-dark: #4338CA;
+  --primary-gradient: linear-gradient(135deg, #4F46E5 0%, #7C3AED 60%, #06B6D4 100%);
+  --accent-cyan: #0891B2;
+  --accent-purple: #7C3AED;
+  --accent-green: #059669;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-lg: 0 12px 32px -12px rgba(15, 23, 42, 0.18);
+  --shadow-sm: 0 2px 10px -2px rgba(15, 23, 42, 0.08);
+  --shadow-glow: 0 8px 24px -8px rgba(79, 70, 229, 0.35);
+}
+
+/* Dark mode (toggle via <html data-theme="dark">) */
+[data-theme="dark"] {
+  --bg-primary: #0B1020;
+  --bg-secondary: #111832;
+  --bg-card: #151D3A;
+  --border-color: rgba(255,255,255,0.1);
+  --border-hover: rgba(129,140,248,0.45);
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.5);
+}
+[data-theme="dark"] .nav-link.active { background: rgba(79,70,229,0.25); color: #A5B4FC; }
+[data-theme="dark"] .hero-eyebrow { background: rgba(79,70,229,0.22); color: #A5B4FC; }
+[data-theme="dark"] .job-category-badge { background: rgba(79,70,229,0.22); color: #A5B4FC; }
+[data-theme="dark"] .skill-badge { background: rgba(255,255,255,0.08); color: #CBD5E1; }
+[data-theme="dark"] .skill-badge.matched { background: rgba(16,185,129,0.2); color: #6EE7B7; }
+[data-theme="dark"] .skill-badge.missing { background: rgba(244,63,94,0.2); color: #FDA4AF; }
+[data-theme="dark"] .match-high { background: rgba(16,185,129,0.2); color: #6EE7B7; }
+[data-theme="dark"] .match-medium { background: rgba(14,165,233,0.2); color: #7DD3FC; }
+[data-theme="dark"] .btn-outline:hover { background: rgba(79,70,229,0.2); color: #A5B4FC; }
+[data-theme="dark"] .progress-bar-container { background: rgba(255,255,255,0.12); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: var(--primary); text-decoration: none; transition: all 0.2s ease; }
+h1, h2, h3, p, a, li, td, th { overflow-wrap: break-word; }
+a:hover { color: var(--primary-dark); }
+
+/* Cards — Figma style: white, soft border + shadow (old .glass-panel class kept) */
+.glass-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.glass-panel:hover { border-color: var(--border-hover); box-shadow: var(--shadow-lg); }
+
+/* Navbar — Figma Jobify top bar */
+.navbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.85rem 2rem;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  position: sticky; top: 0; z-index: 100;
+}
+.navbar-brand { display: flex; align-items: center; gap: 0.6rem; font-size: 1.25rem; font-weight: 800; color: var(--text-primary); }
+.navbar-brand img { height: 34px; width: 34px; border-radius: 10px; }
+.navbar-nav { display: flex; align-items: center; gap: 0.4rem; list-style: none; }
+.nav-link { color: var(--text-secondary); font-weight: 600; font-size: 0.9rem; padding: 0.5rem 0.85rem; border-radius: 999px; }
+.nav-link:hover, .nav-link.active { color: var(--primary); background: #EEF2FF; }
+[data-theme="dark"] .nav-link:hover { background: rgba(255,255,255,0.06); }
+
+/* Buttons — Figma pill buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.65rem 1.3rem; font-size: 0.9rem; font-weight: 700;
+  border-radius: 999px; border: none; cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  font-family: inherit;
+}
+.btn-primary { background: var(--primary); color: #fff; box-shadow: var(--shadow-glow); }
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); color: #fff; }
+.btn-outline { background: var(--bg-card); border: 1.5px solid var(--border-color); color: var(--text-primary); }
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); background: #EEF2FF; }
+.btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
+
+/* Layout */
+.main-content { flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 2rem 1.5rem; }
+
+/* Hero — Figma job-finder hero with search */
+.hero-section {
+  text-align: left;
+  padding: 3rem 2rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  box-shadow: var(--shadow-sm);
+  background-image: radial-gradient(circle at 85% 20%, rgba(79,70,229,0.12) 0, transparent 45%), radial-gradient(circle at 10% 90%, rgba(6,182,212,0.1) 0, transparent 40%);
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: #EEF2FF; color: var(--primary); font-weight: 700; font-size: 0.75rem;
+  padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 1rem;
+}
+.hero-title { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.75rem; color: var(--text-primary); }
+.hero-title span { color: var(--primary); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero-title span { background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+}
+.hero-subtitle { font-size: 1.05rem; color: var(--text-secondary); max-width: 620px; margin-bottom: 1.5rem; }
+.search-bar {
+  display: flex; gap: 0.6rem; background: var(--bg-primary);
+  border: 1px solid var(--border-color); border-radius: 999px; padding: 0.4rem;
+  max-width: 640px; margin-bottom: 1rem;
+}
+.search-bar input { flex: 1; border: none; background: transparent; padding: 0.6rem 1rem; font-size: 0.95rem; color: var(--text-primary); font-family: inherit; }
+.search-bar input:focus { outline: none; }
+.hero-stats { display: flex; gap: 1.5rem; margin-top: 1.25rem; flex-wrap: wrap; }
+.hero-stat b { font-size: 1.2rem; display: block; }
+.hero-stat span { font-size: 0.8rem; color: var(--text-muted); }
+
+/* Category pills */
+.cat-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1.25rem 0; }
+.cat-pill { padding: 0.45rem 1rem; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-secondary); font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+.cat-pill:hover, .cat-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* Job Cards Grid — Figma cards */
+.job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+.job-card { padding: 1.4rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; transition: transform 0.15s ease; }
+.job-card:hover { transform: translateY(-4px); }
+.job-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+.company-logo {
+  width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
+  background: var(--primary-gradient); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1.1rem;
+}
+.job-title { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.15rem; }
+.job-company { font-size: 0.82rem; color: var(--text-secondary); }
+.job-category-badge {
+  padding: 0.25rem 0.65rem; background: #EEF2FF; color: var(--primary);
+  border-radius: 9999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+}
+
+/* Match Score Badge — Figma pill */
+.match-score-badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.75rem; border-radius: 9999px; font-weight: 700; font-size: 0.82rem; }
+.match-high { background: #DCFCE7; color: #15803D; }
+.match-medium { background: #E0F2FE; color: #0369A1; }
+
+/* Skill Badges — Figma tags */
+.skills-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.skill-badge { padding: 0.25rem 0.6rem; background: #F1F5F9; border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: #475569; border: 1px solid transparent; }
+.skill-badge.matched { background: #DCFCE7; color: #15803D; }
+.skill-badge.missing { background: #FFE4E6; color: #BE123C; }
+
+/* Dashboard */
+.dashboard-grid { display: grid; grid-template-columns: 280px 1fr; gap: 1.5rem; }
+
+/* Progress Bar */
+.progress-bar-container { width: 100%; height: 8px; background: #E2E8F0; border-radius: 9999px; overflow: hidden; }
+.progress-bar-fill { height: 100%; background: var(--primary-gradient); border-radius: 9999px; transition: width 0.4s ease; }
+
+/* Flash Messages */
+.flash-messages { max-width: 1200px; margin: 1rem auto 0; padding: 0 1.5rem; }
+.flash-message { padding: 0.85rem 1.25rem; border-radius: var(--radius-md); margin-bottom: 0.75rem; font-weight: 600; font-size: 0.88rem; display: flex; align-items: center; justify-content: space-between; }
+.flash-success { background: #DCFCE7; color: #15803D; }
+.flash-danger { background: #FFE4E6; color: #BE123C; }
+.flash-warning { background: #FEF3C7; color: #92400E; }
+.flash-info { background: #E0F2FE; color: #0369A1; }
+
+/* Forms — Figma inputs */
+.form-group { margin-bottom: 1.25rem; }
+.form-label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 0.4rem; }
+.form-control {
+  width: 100%; padding: 0.7rem 1rem; background: var(--bg-secondary);
+  border: 1.5px solid var(--border-color); border-radius: var(--radius-md);
+  color: var(--text-primary); font-size: 0.93rem; font-family: inherit;
+}
+.form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.15); }
+
+/* Footer */
+.footer { border-top: 1px solid var(--border-color); background: var(--bg-secondary); padding: 2rem 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-top: auto; }
+
+/* Theme toggle */
+.theme-toggle { border: 1.5px solid var(--border-color); background: var(--bg-card); border-radius: 999px; padding: 0.4rem 0.7rem; cursor: pointer; font-size: 0.9rem; }
+
+/* ---- Professional UX fixes: hierarchy, forms, responsive, a11y ---- */
+.page-header { margin-bottom: 1.5rem; }
+.page-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
+.page-subtitle { font-size: 0.92rem; color: var(--text-secondary); margin-top: 0.25rem; max-width: 720px; }
+
+.auth-card { max-width: 460px; margin: 3rem auto; padding: 2.25rem; }
+.auth-title { font-size: 1.6rem; font-weight: 800; text-align: center; margin-bottom: 0.35rem; }
+.auth-sub { text-align: center; color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.5rem; }
+
+.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.search-grid { display: grid; grid-template-columns: 1fr 200px 120px; gap: 0.75rem; }
+.jobs-filter-grid { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0.6rem; }
+.meta-row { display: flex; gap: 1.5rem; flex-wrap: wrap; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); padding: 0.9rem 0; margin-bottom: 1.5rem; font-size: 0.88rem; color: var(--text-secondary); }
+.detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.banner-success { padding: 0.9rem 1.1rem; background: #DCFCE7; border: 1px solid #86EFAC; color: #15803D; border-radius: var(--radius-md); font-weight: 700; }
+[data-theme="dark"] .banner-success { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.35); color: #4ADE80; }
+.match-panel { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #EEF2FF; border-radius: var(--radius-md); border: 1px solid #C7D2FE; }
+[data-theme="dark"] .match-panel { background: rgba(79,70,229,0.12); border-color: rgba(129,140,248,0.3); }
+.match-ring { width: 60px; height: 60px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 800; color: #fff; flex-shrink: 0; }
+.empty-state { grid-column: 1 / -1; padding: 3rem; text-align: center; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.stat-card { padding: 1.15rem; }
+.stat-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.stat-value { font-size: 1.7rem; font-weight: 800; }
+
+/* Focus + a11y */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(79,70,229,0.45); outline-offset: 2px;
+}
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--primary); color: #fff; padding: 0.6rem 1rem; border-radius: 0 0 8px 0; z-index: 200; }
+.skip-link:focus { left: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+@media (max-width: 860px) {
+  .form-grid-2 { grid-template-columns: 1fr; }
+  .search-grid { grid-template-columns: 1fr; }
+  .jobs-filter-grid { grid-template-columns: 1fr; }
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .hero-title { font-size: 1.9rem; }
+  .navbar { padding: 0.7rem 1rem; flex-wrap: wrap; gap: 0.5rem; }
+  /* Without this the nav items sit on one un-wrapping row and push the page wide */
+  .navbar-nav { flex-wrap: wrap; justify-content: flex-end; row-gap: 0.35rem; }
+  .search-bar { flex-direction: column; border-radius: 16px; }
+  .search-bar .btn { width: 100%; }
+  .hero-section { padding: 2rem 1.25rem; }
+}
+
+/* Small phones */
+@media (max-width: 560px) {
+  .main-content { padding: 1.25rem 1rem; }
+  .navbar { padding: 0.6rem 0.75rem; }
+  .navbar-brand { font-size: 1.05rem; }
+  .navbar-brand img { height: 28px; width: 28px; }
+  .nav-link { padding: 0.4rem 0.6rem; font-size: 0.82rem; }
+  .btn { padding: 0.55rem 1rem; font-size: 0.85rem; }
+  .hero-title { font-size: 1.6rem; }
+  .hero-subtitle { font-size: 0.95rem; }
+  .hero-section { padding: 1.5rem 1rem; border-radius: 18px; }
+  .hero-stats { gap: 1rem; }
+  .job-card { padding: 1.1rem; }
+  /* Card footers stack instead of squeezing Save / Details / Apply onto one line */
+  .job-card > div:last-child { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+  .job-card > div:last-child > div { width: 100%; }
+  .job-card > div:last-child .btn { flex: 1; }
+}
+
+/* ---- Showcase, Gemini AI Coach, Interactive Simulator & Kanban ---- */
+.ai-badge {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.3rem 0.75rem; border-radius: 999px;
+  font-size: 0.76rem; font-weight: 700;
+  background: linear-gradient(135deg, rgba(79,70,229,0.14), rgba(6,182,212,0.14));
+  color: var(--primary); border: 1px solid rgba(79,70,229,0.28);
+}
+[data-theme="dark"] .ai-badge { color: #A5B4FC; border-color: rgba(165,180,252,0.35); }
+
+.ai-coach-card {
+  border: 1px solid rgba(79,70,229,0.3);
+  background: linear-gradient(135deg, rgba(79,70,229,0.05), rgba(6,182,212,0.05));
+  border-radius: var(--radius-lg);
+  padding: 1.35rem;
+}
+[data-theme="dark"] .ai-coach-card {
+  background: linear-gradient(135deg, rgba(79,70,229,0.14), rgba(6,182,212,0.08));
+}
+
+.feature-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+.feature-tile { padding: 1.35rem; }
+.feature-icon {
+  width: 40px; height: 40px; border-radius: 11px;
+  background: var(--primary-gradient); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1.05rem; margin-bottom: 0.75rem;
+}
+
+.spinner {
+  display: inline-block; width: 14px; height: 14px;
+  border: 2px solid currentColor; border-right-color: transparent;
+  border-radius: 50%; animation: jmSpin 0.65s linear infinite;
+}
+@keyframes jmSpin { to { transform: rotate(360deg); } }
+
+.kanban-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; }
+.kanban-col { padding: 1rem; border-top: 3px solid var(--primary); }
+.kanban-col[data-stage="Interview"] { border-top-color: #7C3AED; }
+.kanban-col[data-stage="Offer"] { border-top-color: #059669; }
+.kanban-col[data-stage="Rejected"] { border-top-color: #E11D48; }
+.kanban-col[data-stage="Reviewing"] { border-top-color: #0891B2; }
+
+.qa-practice-box {
+  margin-top: 0.65rem; padding: 0.85rem;
+  background: var(--bg-primary); border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+/* ---- Lenis recommended defaults ---- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+

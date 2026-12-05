@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}My Resume - {{ profile.full_name or 'Candidate' }}{% endblock %}
+{% block content %}
+<div style="max-width: 760px; margin: 0 auto;">
+  <div class="no-print" style="display:flex; gap:0.5rem; margin-bottom:1rem;"><a href="{{ url_for('profile.index') }}" class="btn btn-outline btn-sm">Back to profile</a><button onclick="window.print()" class="btn btn-primary btn-sm">Print / Save as PDF</button></div>
+  <div class="glass-panel" style="padding:2rem;">
+    <h1 style="font-size:1.6rem;">{{ profile.full_name or 'Candidate' }}</h1>
+    <p style="color:var(--text-secondary);">{{ profile.title or '' }}{% if profile.location %} • {{ profile.location }}{% endif %}{% if profile.experience_years %} • {{ profile.experience_years }} yrs{% endif %}</p>
+    {% if profile.bio %}<p style="margin-top:1rem;">{{ profile.bio }}</p>{% endif %}
+    <h2 style="font-size:1rem; margin:1.25rem 0 0.5rem;">Skills</h2>
+    <div class="skills-list">{% for s in profile.get_skills_list() %}<span class="skill-badge matched">{{ s }}</span>{% endfor %}</div>
+    {% if profile.education %}<h2 style="font-size:1rem; margin:1.25rem 0 0.5rem;">Education</h2><p>{{ profile.education }}</p>{% endif %}
+    {% if analysis %}<h2 style="font-size:1rem; margin:1.25rem 0 0.5rem;">Resume score: {{ analysis.overall_score }}/100 ({{ analysis.grade }})</h2>{% endif %}
+  </div>
+</div>
+<style>@media print { .navbar, .footer, .flash-messages, .no-print { display: none !important; } .main-content { padding: 0; } }</style>
+{% endblock %}

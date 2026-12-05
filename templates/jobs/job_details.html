@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.job_title }} - Job Details{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+  <div style="margin-bottom: 1rem;">
+    <a href="{{ url_for('jobs.index') }}" class="btn btn-outline btn-sm">&larr; Back to Jobs</a>
+  </div>
+
+  <div class="glass-panel" style="padding: 2rem;">
+    <div class="detail-head">
+      <div>
+        <span class="job-category-badge" style="margin-bottom: 0.5rem; display: inline-block;">{{ job.category | category_label }}</span>
+        <h1 style="font-size: 1.75rem;">{{ job.job_title }}</h1>
+        <p style="color: var(--text-secondary); font-size:0.9rem;">{{ [job_company(job), job_location(job)] | select | join(' · ') }}</p>
+      </div>
+      <div>
+        <button type="button" onclick="toggleSaveJob({{ job.id }}, this)" class="btn btn-outline" aria-pressed="{{ 'true' if is_saved else 'false' }}">
+          {% if is_saved %}Saved{% else %}Save{% endif %}
+        </button>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+      <a href="{{ url_for('jobs.cover_letter', job_id=job.id) }}" class="btn btn-outline btn-sm">Cover letter</a>
+      <a href="{{ url_for('jobs.interview', job_id=job.id) }}" class="btn btn-outline btn-sm">Interview prep</a>
+      <form method="POST" action="{{ url_for('jobs.feedback', job_id=job.id) }}" style="display:inline;"><input type="hidden" name="rating" value="like" /><button type="submit" class="btn btn-outline btn-sm">Useful</button></form>
+      <form method="POST" action="{{ url_for('jobs.feedback', job_id=job.id) }}" style="display:inline;"><input type="hidden" name="rating" value="dislike" /><button type="submit" class="btn btn-outline btn-sm">Not relevant</button></form>
+    </div>
+
+    <div class="meta-row">
+      {% if job_salary(job) %}<div>Salary: <strong style="color: var(--text-primary);">{{ job_salary(job) }}</strong></div>{% endif %}
+      <div>Posted: <strong style="color: var(--text-primary);">{{ job.posted_date.strftime('%b %d, %Y') if job.posted_date else 'Recently' }}</strong></div>
+      <div>Category: <strong style="color: var(--text-primary);">{{ job.category | category_label }}</strong></div>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+      <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem;">Required Skills & Competencies</h3>
+      <div class="skills-list">
+        {% for skill in job.get_skills_list() %}
+          <span class="skill-badge">{{ skill | skill_label }}</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem;">Job Description</h3>
+    <div class="job-text">{{ job.job_description | readable }}</div>
+
+    {% if current_user.is_authenticated %}
+      {% if has_applied %}
+        <div class="banner-success" role="status">
+          Application submitted — this role is in your tracker.
+        </div>
+      {% else %}
+        {% if job.job_url %}
+        <a href="{{ job.job_url }}" target="_blank" rel="noopener" class="btn btn-primary" style="padding: 0.75rem 1.5rem; margin-bottom:0.75rem;">Apply on company site</a>
+        {% endif %}
+        <form method="POST" action="{{ url_for('jobs.apply', job_id=job.id) }}">
+          <div class="form-group">
+            <label class="form-label" for="cover_note">Cover Note (Optional)</label>
+            <textarea id="cover_note" name="cover_note" class="form-control" rows="3" placeholder="Briefly state why you're a great candidate for this role..."></textarea>
+          </div>
+          <button type="submit" class="btn {% if job.job_url %}btn-outline{% else %}btn-primary{% endif %}" style="padding: 0.75rem 2rem;">{% if job.job_url %}Track application here{% else %}Submit Application{% endif %}</button>
+        </form>
+      {% endif %}
+    {% else %}
+      {% if job.job_url %}
+      <a href="{{ job.job_url }}" target="_blank" rel="noopener" class="btn btn-primary">View original posting</a>
+      {% endif %}
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline">Log in to track</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

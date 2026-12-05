@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Log In - JobMatch AI{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <aside class="auth-aside">
+    <h2>Know where you stand before you apply.</h2>
+    <ul>
+      <li><strong>Matches that explain themselves</strong>See the skills you have and the ones you are missing.</li>
+      <li><strong>A scored resume</strong>Specific fixes across five areas.</li>
+      <li><strong>One place to track</strong>Follow each application from applied to offer.</li>
+    </ul>
+  </aside>
+  <section class="auth-main">
+    <h1>Welcome back</h1>
+    <p>Sign in to see your job matches.</p>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" data-loading="Signing in...">
+      <div class="form-group">
+        <label class="form-label" for="username_or_email">Username or email</label>
+        <input type="text" id="username_or_email" name="username_or_email" class="form-control" required autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="password-field">
+          <input type="password" id="password" name="password" class="form-control" required autocomplete="current-password" />
+          <button type="button" data-toggle-password="password">Show</button>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; font-size:0.85rem;">
+        <label style="display:flex; align-items:center; gap:0.5rem; color:var(--text-secondary); cursor:pointer;">
+          <input type="checkbox" name="remember" /> Remember me
+        </label>
+        <a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+    </form>
+
+    <div class="auth-divider">or</div>
+    <form method="POST" action="{{ url_for('auth.demo_login') }}" data-loading="Opening demo...">
+      <button type="submit" class="btn btn-outline btn-block">Explore the demo account</button>
+    </form>
+
+    <p class="auth-foot">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.job_title }} - Match Analysis{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+  <div style="margin-bottom: 1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+    <a href="{{ url_for('recommendations.index') }}" class="btn btn-outline btn-sm">&larr; Back to Recommendations</a>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+      <a href="{{ url_for('jobs.cover_letter', job_id=job.id) }}" class="btn btn-outline btn-sm">AI Cover Letter</a>
+      <a href="{{ url_for('jobs.interview', job_id=job.id) }}" class="btn btn-outline btn-sm">Mock Interview</a>
+    </div>
+  </div>
+
+  <div class="glass-panel" style="padding: 2rem; margin-bottom: 1.5rem;">
+    <div class="detail-head">
+      <div>
+        <span class="job-category-badge" style="margin-bottom: 0.5rem; display: inline-block;">{{ job.category | category_label }}</span>
+        <h1 style="font-size: 1.6rem;">{{ job.job_title }}</h1>
+        <p style="color: var(--text-secondary); font-size:0.9rem;">{{ [job_company(job), job_location(job)] | select | join(' · ') }}</p>
+      </div>
+      <div style="text-align: right;">
+        <span class="match-score-badge {% if match.score >= 70 %}match-high{% else %}match-medium{% endif %}" style="font-size: 1rem; padding: 0.5rem 1rem;">
+          {{ match.score }}% match
+        </span>
+      </div>
+    </div>
+
+    {% include 'components/match_score.html' %}
+
+    <div class="ai-coach-card" style="margin: 1.5rem 0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+        <div>
+          <span class="ai-badge">AI Career Coach</span>
+          <h2 style="font-size:1.05rem; margin-top:0.5rem;">Personalized Fit & Tailoring Plan</h2>
+          <p style="font-size:0.84rem; color:var(--text-secondary);">Get an executive fit assessment, resume keywords to add, and a step-by-step plan for this role.</p>
+        </div>
+        <button id="coach-btn" type="button" class="btn btn-primary btn-sm" onclick="loadMatchCoach()">Analyze My Fit</button>
+      </div>
+      <div id="coach-output" style="margin-top:1rem;" hidden></div>
+    </div>
+
+    <div class="form-grid-2" style="margin: 1.5rem 0;">
+      <div class="glass-panel" style="padding: 1.15rem;">
+        <h2 style="font-size:0.95rem; margin-bottom: 0.6rem;">Matched skills ({{ match.matched_skills|length }})</h2>
+        <div class="skills-list">
+          {% for s in match.matched_skills %}
+            <span class="skill-badge matched">{{ s | skill_label }}</span>
+          {% else %}
+            <p style="font-size: 0.85rem; color: var(--text-muted);">No direct skill overlap found.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="glass-panel" style="padding: 1.15rem;">
+        <h2 style="font-size:0.95rem; margin-bottom: 0.6rem;">Skills to learn ({{ match.missing_skills|length }})</h2>
+        <div class="skills-list">
+          {% for s in match.missing_skills %}
+            <span class="skill-badge missing">{{ s | skill_label }}</span>
+          {% else %}
+            <p style="font-size: 0.85rem; color: var(--text-muted);">You match all required skills.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem;">Job Description</h3>
+    <div class="job-text">{{ job.job_description | readable }}</div>
+
+    {% if missing_resources %}
+    <div class="glass-panel" style="padding: 1.25rem; margin-bottom: 1.5rem;">
+      <h2 style="font-size:1.05rem; margin-bottom:0.25rem;">Close the gap — learn missing skills</h2>
+      <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:0.75rem;">Free curated resources for this role:</p>
+      <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap:0.75rem;">
+        {% for r in missing_resources %}
+        <div style="background: var(--bg-primary); border:1px solid var(--border-color); border-radius:10px; padding:0.8rem;">
+          <p style="font-weight:700;">{{ r.skill }}</p>
+          <div style="display:flex; gap:0.4rem; margin-top:0.5rem; flex-wrap:wrap;">
+            {% if r.docs_url %}<a href="{{ r.docs_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Docs</a>{% endif %}
+            <a href="{{ r.coursera_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Course</a>
+            <a href="{{ r.youtube_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Video</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div style="display: flex; gap: 0.75rem; flex-wrap:wrap;">
+      <form method="POST" action="{{ url_for('jobs.apply', job_id=job.id) }}">
+        <button type="submit" class="btn btn-primary">Apply now</button>
+      </form>
+      <button type="button" onclick="toggleSaveJob({{ job.id }}, this)" class="btn btn-outline" aria-pressed="{{ 'true' if is_saved else 'false' }}">
+        {% if is_saved %}Saved{% else %}Save{% endif %}
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function loadMatchCoach() {
+  const btn = document.getElementById('coach-btn');
+  const out = document.getElementById('coach-output');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Analyzing...';
+  try {
+    const resp = await fetch("{{ url_for('recommendations.ai_coach', job_id=job.id) }}", { method: 'POST' });
+    const data = await resp.json();
+    out.hidden = false;
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    out.innerHTML = `
+      <div style="border-top:1px solid var(--border-color); padding-top:0.9rem;">
+        <p style="font-size:0.92rem; line-height:1.6; margin-bottom:0.85rem;">${esc(data.summary)}</p>
+        <div class="form-grid-2">
+          <div>
+            <h3 style="font-size:0.85rem; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.4rem;">Why You Fit</h3>
+            <ul style="font-size:0.85rem; padding-left:1.1rem; color:var(--text-secondary); line-height:1.6;">
+              ${(data.why_you_fit || []).map(x => `<li>${esc(x)}</li>`).join('')}
+            </ul>
+          </div>
+          <div>
+            <h3 style="font-size:0.85rem; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.4rem;">Action Plan</h3>
+            <ul style="font-size:0.85rem; padding-left:1.1rem; color:var(--text-secondary); line-height:1.6;">
+              ${(data.action_plan || []).map(x => `<li>${esc(x)}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+        ${(data.keywords_to_add || []).length ? `
+          <div style="margin-top:0.85rem;">
+            <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Resume Keywords to Emphasize</span>
+            <div class="skills-list">${data.keywords_to_add.map(k => `<span class="skill-badge">${esc(k)}</span>`).join('')}</div>
+          </div>` : ''}
+      </div>`;
+    btn.textContent = data.source === 'gemini' ? '↻ Refresh AI Plan' : '↻ Refresh Plan';
+  } catch (e) {
+    out.hidden = false;
+    out.innerHTML = '<p style="color:var(--text-secondary); font-size:0.85rem;">Could not load coaching right now. Please try again.</p>';
+    btn.textContent = 'Analyze My Fit';
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+{% endblock %}

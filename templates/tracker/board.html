@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Application Tracker - JobMatch AI{% endblock %}
+{% block content %}
+<div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; flex-wrap:wrap;">
+  <div>
+    <h1 class="page-title">Application tracker ({{ total }})</h1>
+    <p class="page-subtitle">Track every application across stages: Applied → Reviewing → Interview → Offer.</p>
+  </div>
+  <a href="{{ url_for('recommendations.index') }}" class="btn btn-primary btn-sm">Find More Matches</a>
+</div>
+
+<div class="kanban-grid">
+  {% for s in statuses %}
+  <div class="glass-panel kanban-col" data-stage="{{ s }}">
+    <h2 style="font-size:0.82rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:0.75rem; display:flex; justify-content:space-between;">
+      <span>{{ s }}</span>
+      <span class="skill-badge">{{ board[s]|length }}</span>
+    </h2>
+    {% for a in board[s] %}
+    {% set job = jobs.get(a.job_id) %}
+    <div style="background:var(--bg-primary); border:1px solid var(--border-color); border-radius:10px; padding:0.8rem; margin-bottom:0.65rem;">
+      <strong style="font-size:0.9rem; display:block;">{{ job.job_title if job else 'Role #' ~ a.job_id }}</strong>
+      <p style="font-size:0.78rem; color:var(--text-secondary); margin-top:0.15rem;">{{ (job_company(job) or (job.category | category_label)) if job else '' }}</p>
+      {% if a.applied_at %}
+        <p style="font-size:0.72rem; color:var(--text-muted); margin-top:0.2rem;">Updated {{ a.applied_at.strftime('%b %d') }}</p>
+      {% endif %}
+      <form method="POST" action="{{ url_for('tracker.update', app_id=a.id) }}" style="display:flex; gap:0.4rem; margin-top:0.55rem;">
+        <select name="status" class="form-control" style="padding:0.35rem 0.5rem; font-size:0.78rem;">{% for opt in statuses %}<option value="{{ opt }}" {% if opt==a.status %}selected{% endif %}>{{ opt }}</option>{% endfor %}</select>
+        <button type="submit" class="btn btn-outline btn-sm">Move</button>
+      </form>
+      {% if job %}
+      <div style="display:flex; gap:0.4rem; margin-top:0.45rem; flex-wrap:wrap;">
+        <a href="{{ url_for('jobs.details', job_id=job.id) }}" class="btn btn-outline btn-sm">Open</a>
+        <a href="{{ url_for('jobs.interview', job_id=job.id) }}" class="btn btn-outline btn-sm">Prep</a>
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <p style="font-size:0.8rem; color:var(--text-muted); padding:0.5rem 0;">No roles here</p>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

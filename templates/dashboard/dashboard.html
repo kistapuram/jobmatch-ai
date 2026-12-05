@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - JobMatch AI{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+  {% include 'components/sidebar.html' %}
+
+  <div>
+    <div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; flex-wrap:wrap;">
+      <div>
+        <h1 class="page-title">Good to see you, {{ profile.full_name or current_user.username }}</h1>
+        <p class="page-subtitle">Here is where your job search stands today.</p>
+      </div>
+      <a href="{{ url_for('profile.upload_resume') }}" class="btn btn-primary btn-sm">Upload resume</a>
+    </div>
+    <div class="stat-grid">
+      <a href="{{ url_for('recommendations.index') }}" class="glass-panel stat-card" style="color:inherit;">
+        <p class="stat-label">Top matches</p>
+        <p class="stat-value">{{ recommendations|length }}</p>
+      </a>
+      <a href="{{ url_for('saved_jobs.index') }}" class="glass-panel stat-card" style="color:inherit;">
+        <p class="stat-label">Saved jobs</p>
+        <p class="stat-value">{{ saved_count }}</p>
+      </a>
+      <a href="{{ url_for('tracker.index') }}" class="glass-panel stat-card" style="color:inherit;">
+        <p class="stat-label">Applications</p>
+        <p class="stat-value">{{ applied_count }}</p>
+      </a>
+      <a href="{{ url_for('profile.index') }}" class="glass-panel stat-card" style="text-decoration:none; color:inherit;">
+        <p class="stat-label">Resume score</p>
+        {% if resume_analysis %}
+          <p class="stat-value">{{ resume_analysis.overall_score }}<span style="font-size:0.8rem; color:var(--text-muted);">/100</span></p>
+          <p style="font-size:0.78rem; color:var(--primary); font-weight:700;">Grade {{ resume_analysis.grade }} &middot; view breakdown</p>
+        {% else %}
+          <p class="stat-value">&mdash;</p>
+          <p style="font-size:0.78rem; color:var(--primary); font-weight:700;">Upload a resume to score it</p>
+        {% endif %}
+      </a>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap:0.75rem; flex-wrap:wrap;">
+      <h2 style="font-size:1.15rem;">Recommended for you</h2>
+      <a href="{{ url_for('recommendations.index') }}" class="btn btn-outline btn-sm">See all matches</a>
+    </div>
+
+    <div class="job-grid">
+      {% for item in recommendations %}
+        {% set job = item.job %}
+        {% set match = item %}
+        {% include 'components/job_card.html' %}
+      {% else %}
+        <div class="glass-panel" style="padding: 2rem; text-align: center;">
+          <p style="color: var(--text-secondary);">No job recommendations generated yet.</p>
+          <a href="{{ url_for('profile.edit') }}" class="btn btn-primary btn-sm" style="margin-top: 1rem;">Update Profile Skills</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

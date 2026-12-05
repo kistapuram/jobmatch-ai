@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Recommendations - JobMatch AI{% endblock %}
+
+{% block content %}
+<div class="list-narrow">
+  <div class="page-header">
+    <h1 class="page-title">Your job matches</h1>
+    <p class="page-subtitle">
+      {% if profile.resume_filename %}Matched from your resume skills plus profile skills.{% else %}Add profile skills or upload a resume for personalised matches.{% endif %}
+    </p>
+  </div>
+
+  {% if profile.resume_filename %}
+  <div class="glass-panel" style="padding: 1.25rem; margin-bottom: 1.5rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+      <div>
+        <h2 style="font-size: 1.05rem; margin-bottom: 0.2rem;">Skill-gap analysis</h2>
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">Most valuable skills to build for these roles:</p>
+      </div>
+      <a href="{{ url_for('recommendations.skill_gap') }}" class="btn btn-outline btn-sm">Full learning path</a>
+    </div>
+    {% if skill_gap_plan %}
+    <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap:0.75rem;">
+      {% for g in skill_gap_plan %}
+      <div style="background:var(--bg-primary); border:1px solid var(--border-color); border-radius:10px; padding:0.8rem;">
+        <p style="font-weight:700;">{{ g.skill }} <span style="font-size:0.75rem; color:var(--text-muted);">&middot; in {{ g.count }} roles</span></p>
+        <div style="display:flex; gap:0.4rem; margin-top:0.5rem; flex-wrap:wrap;">
+          {% if g.docs_url %}<a href="{{ g.docs_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Docs</a>{% endif %}
+          <a href="{{ g.coursera_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Course</a>
+          <a href="{{ g.youtube_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Video</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="skills-list">
+      {% for skill in missing_skill_summary %}
+        <span class="skill-badge missing">{{ skill }}</span>
+      {% else %}
+        <p style="font-size: 0.85rem; color: var(--accent-green);">Good coverage — no common gaps in these roles.</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="job-grid">
+    {% for match in recommendations %}
+      {% set job = match.job %}
+      {% include 'components/job_card.html' %}
+    {% else %}
+      <div class="glass-panel empty-state">
+        <h3>No recommendations yet</h3>
+        <p style="color: var(--text-secondary); margin:0.4rem 0 1rem;">Update skills or upload a resume to generate matches.</p>
+        <a href="{{ url_for('profile.edit') }}" class="btn btn-primary btn-sm">Edit skills</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

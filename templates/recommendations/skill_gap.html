@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Skill-Gap Learning Path - JobMatch AI{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+  <a href="{{ url_for('recommendations.index') }}" class="btn btn-outline btn-sm">Back to matches</a>
+  <div class="page-header" style="margin-top:1rem;">
+    <h1 class="page-title">Your skill-gap learning path</h1>
+    <p class="page-subtitle">Ranked from {{ total_roles }} matched roles. Fix high-demand gaps first.</p>
+  </div>
+
+  {% if skill_gap_plan %}
+  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap:1rem;">
+    {% for g in skill_gap_plan %}
+    <div class="glass-panel" style="padding:1.25rem;">
+      <span class="job-category-badge">{{ g.priority }}</span>
+      <h3 style="margin:0.6rem 0 0.2rem;">{{ g.skill }}</h3>
+      <p style="font-size:0.8rem; color:var(--text-muted);">Appears in {{ g.count }} matched roles</p>
+      <div class="progress-bar-container" style="margin:0.75rem 0;">
+        <div class="progress-bar-fill" style="width: {{ [g.count * 12, 100] | min }}%;"></div>
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.75rem;">
+        {% if g.docs_url %}<a href="{{ g.docs_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Docs</a>{% endif %}
+        <a href="{{ g.coursera_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Coursera</a>
+        <a href="{{ g.youtube_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Video</a>
+        <a href="{{ g.roadmap_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Roadmap</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="glass-panel empty-state">
+    <h3>No skill gaps found</h3>
+    <p style="color:var(--text-secondary);">You cover the skills in your top matches.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

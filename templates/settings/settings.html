@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Account Settings - JobMatch AI{% endblock %}
+
+{% block content %}
+<div class="glass-panel" style="max-width: 600px; margin: 2rem auto; padding: 2.5rem;">
+  <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem;">Account Settings</h2>
+
+  <div style="margin-bottom: 1.5rem;">
+    <p style="font-size: 0.9rem; color: var(--text-secondary);">Account Email: <strong>{{ current_user.email }}</strong></p>
+    <p style="font-size: 0.9rem; color: var(--text-secondary);">Member Since: <strong>{{ current_user.created_at.strftime('%B %Y') }}</strong></p>
+  </div>
+
+  <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 1.5rem 0;" />
+
+  <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Notification Preferences</h3>
+  <label style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+    <input type="checkbox" checked /> Email me new high-match job alert recommendations
+  </label>
+
+  <button class="btn btn-primary" style="margin-top: 1rem;">Save Preferences</button>
+</div>
+{% endblock %}

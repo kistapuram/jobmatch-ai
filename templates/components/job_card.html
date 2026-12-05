@@ -1,0 +1,43 @@
+{# Shared job row. Optional: match (recommendation item), match_score, user_saved_job_ids, is_saved_list #}
+{% set score = match.score if match is defined and match else (match_score if match_score is defined else none) %}
+{% set employer = job_company(job) %}
+{% set saved = (is_saved_list is defined and is_saved_list) or (user_saved_job_ids is defined and job.id in user_saved_job_ids) %}
+{% set detail_url = url_for('recommendations.recommendation_details', job_id=job.id) if match is defined and match else url_for('jobs.details', job_id=job.id) %}
+<article class="glass-panel job-card">
+  <div class="company-logo" aria-hidden="true">{{ (employer or (job.category | category_label) or 'J')[0] }}</div>
+  <div class="job-body">
+    <h3 class="job-title"><a href="{{ detail_url }}">{{ job.job_title }}</a></h3>
+    <p class="job-meta">
+      {% if employer %}<span>{{ employer }}</span>{% endif %}
+      <span>{{ job.category | category_label }}</span>
+      {% if job_location(job) %}<span>{{ job_location(job) }}</span>{% endif %}
+      {% if job_salary(job) %}<span>{{ job_salary(job) }}</span>{% endif %}
+      {% if job.is_external and job.is_new %}<span class="job-new">New</span>{% endif %}
+    </p>
+    <p class="job-excerpt">{{ job.job_description | excerpt(170) }}</p>
+    <div class="skills-list">
+      {% if match is defined and match %}
+        {% for s in match.matched_skills[:3] %}<span class="skill-badge matched">{{ s | skill_label }}</span>{% endfor %}
+        {% for s in match.missing_skills[:2] %}<span class="skill-badge missing" title="Not on your profile yet">{{ s | skill_label }}</span>{% endfor %}
+      {% else %}
+        {% for s in job.get_skills_list()[:4] %}<span class="skill-badge">{{ s | skill_label }}</span>{% endfor %}
+        {% if job.get_skills_list() | length > 4 %}<span class="job-more">+{{ job.get_skills_list() | length - 4 }} more</span>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+  <div class="job-side">
+    {% if score is not none %}
+      <div class="job-score">
+        <span class="match-score-badge {% if score >= 70 %}match-high{% else %}match-medium{% endif %}">{{ score }}% match</span>
+        {% if match is defined and match %}
+          {% set total = match.matched_skills | length + match.missing_skills | length %}
+          {% if total %}<small>{{ match.matched_skills | length }} of {{ total }} skills</small>{% endif %}
+        {% endif %}
+      </div>
+    {% endif %}
+    <div class="job-buttons">
+      <button type="button" onclick="toggleSaveJob({{ job.id }}, this)" class="btn btn-outline btn-sm{% if saved %} saved{% endif %}" aria-pressed="{{ 'true' if saved else 'false' }}">{{ 'Saved' if saved else 'Save' }}</button>
+      <a href="{{ detail_url }}" class="btn btn-primary btn-sm">{{ 'View fit' if match is defined and match else 'View' }}</a>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Saved Jobs - JobMatch AI{% endblock %}
+
+{% block content %}
+<div class="list-narrow">
+  <div class="page-header">
+    <h1 class="page-title">Saved jobs ({{ saved_jobs|length }})</h1>
+    <p class="page-subtitle">Your shortlist. Open a role to review skills and apply.</p>
+  </div>
+
+  <div class="job-grid">
+    {% for job in saved_jobs %}
+      {% set is_saved_list = true %}
+      {% include 'components/job_card.html' %}
+    {% else %}
+      <div class="glass-panel empty-state">
+        <h3>No saved jobs yet</h3>
+        <p style="color: var(--text-secondary); margin:0.4rem 0 1rem;">Save roles you like and they will appear here.</p>
+        <a href="{{ url_for('jobs.index') }}" class="btn btn-primary btn-sm">Browse openings</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

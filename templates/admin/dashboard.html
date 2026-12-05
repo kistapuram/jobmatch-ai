@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Admin - JobMatch AI{% endblock %}
+{% block content %}
+<div class="page-header"><h1 class="page-title">Admin dashboard</h1><p class="page-subtitle">{{ active_jobs }} active of {{ total_jobs }} jobs • {{ total_users }} users • {{ external_jobs }} external</p></div>
+<div class="stat-grid">
+  <div class="glass-panel stat-card"><p class="stat-label">Total jobs</p><p class="stat-value">{{ total_jobs }}</p></div>
+  <div class="glass-panel stat-card"><p class="stat-label">Active</p><p class="stat-value">{{ active_jobs }}</p></div>
+  <div class="glass-panel stat-card"><p class="stat-label">Users</p><p class="stat-value">{{ total_users }}</p></div>
+  <div class="glass-panel stat-card"><p class="stat-label">Synced jobs</p><p class="stat-value">{{ external_jobs }}</p></div>
+</div>
+<div class="glass-panel" style="padding:1.25rem;">
+  <h2 style="font-size:1.05rem; margin-bottom:0.75rem;">Latest jobs (activate / deactivate)</h2>
+  {% for job in recent %}
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.6rem 0; border-top:1px solid var(--border-color); flex-wrap:wrap;">
+    <div><strong>{{ job.job_title }}</strong><br /><span style="font-size:0.8rem; color:var(--text-secondary);">{{ job_company(job) or 'Employer not listed' }} • {{ job.category | category_label }} • {{ 'Active' if job.is_active else 'Hidden' }}</span></div>
+    <form method="POST" action="{{ url_for('admin.toggle_job', job_id=job.id) }}"><button type="submit" class="btn btn-outline btn-sm">{{ 'Deactivate' if job.is_active else 'Activate' }}</button></form>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

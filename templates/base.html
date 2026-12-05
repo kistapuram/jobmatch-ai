@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('jm-theme') || 'light');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}JobMatch AI - Find Jobs That Fit Your Skills{% endblock %}</title>
+  <meta name="description" content="JobMatch AI matches your skills to open roles, scores your resume and helps you prepare for interviews.">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+  {% include 'components/navbar.html' %}
+  {% include 'components/flash_messages.html' %}
+
+  <main id="main" class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block footer %}
+  <footer class="footer">
+    <span>&copy; 2026 JobMatch AI</span>
+    <nav aria-label="Footer">
+      <a href="{{ url_for('jobs.index') }}">Browse jobs</a>
+      <a href="{{ url_for('main.about') }}">About</a>
+    </nav>
+  </footer>
+  {% endblock %}
+
+  <script>
+    (function() {
+      const root = document.documentElement;
+      const saved = localStorage.getItem('jm-theme');
+      if (saved) root.setAttribute('data-theme', saved);
+      window.toggleTheme = function() {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('jm-theme', next);
+      };
+    })();
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

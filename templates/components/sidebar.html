@@ -1,0 +1,26 @@
+<aside class="glass-panel side-card">
+  <div class="side-user">
+    <span class="avatar">{{ (profile.full_name or current_user.username)[0].upper() }}</span>
+    <div>
+      <h3 style="font-size:1rem;">{{ profile.full_name or current_user.username }}</h3>
+      <p>{{ profile.title or 'Job seeker' }}</p>
+    </div>
+  </div>
+
+  <div class="side-meter"><span>Profile strength</span><span>{{ completion_score }}%</span></div>
+  <div class="progress-bar-container"><div class="progress-bar-fill" style="width: {{ completion_score }}%;"></div></div>
+
+  <h4>Next steps</h4>
+  <ul>
+    {% if completion_score < 100 %}
+    <li><a href="{{ url_for('profile.edit') }}">Complete your profile<small>Fuller profiles give better matches</small></a></li>
+    {% endif %}
+    {% if not resume_analysis %}
+    <li><a href="{{ url_for('profile.upload_resume') }}">Upload your resume<small>Get a score and specific fixes</small></a></li>
+    {% else %}
+    <li><a href="{{ url_for('profile.index') }}">Review resume feedback<small>Current score {{ resume_analysis.overall_score }}/100</small></a></li>
+    {% endif %}
+    <li><a href="{{ url_for('recommendations.skill_gap') }}">Open your learning path<small>Skills your matches ask for</small></a></li>
+    <li><a href="{{ url_for('tracker.index') }}">Update your applications<small>{{ applied_count }} being tracked</small></a></li>
+  </ul>
+</aside>

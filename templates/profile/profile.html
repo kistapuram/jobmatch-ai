@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - JobMatch AI{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+  <div class="glass-panel" style="padding: 2rem; margin-bottom: 1.5rem;">
+    <div class="detail-head">
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        <div class="company-logo" style="width:64px; height:64px; font-size:1.6rem;" aria-hidden="true">
+          {{ current_user.username[0].upper() }}
+        </div>
+        <div>
+          <h1 style="font-size: 1.5rem;">{{ profile.full_name or current_user.username }}</h1>
+          <p style="color: var(--primary); font-weight: 700;">{{ profile.title or 'Title not set' }}</p>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">{{ profile.location or 'Location not specified' }} &middot; {{ profile.experience_years }} yrs experience</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <a href="{{ url_for('main.public_profile', username=current_user.username) }}" class="btn btn-outline btn-sm">Public Profile</a>
+        <a href="{{ url_for('profile.export') }}" class="btn btn-outline btn-sm">Export PDF</a>
+        <a href="{{ url_for('profile.edit') }}" class="btn btn-primary btn-sm">Edit Profile</a>
+      </div>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 1.5rem 0;" />
+
+    <div style="margin-bottom: 1.5rem;">
+      <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Professional Bio</h3>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">
+        {{ profile.bio or 'No bio added yet. Click edit to add a brief professional summary.' }}
+      </p>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+      <h3 style="font-size: 1.05rem; margin-bottom: 0.75rem;">Skills</h3>
+      <div class="skills-list">
+        {% for skill in profile.get_skills_list() %}
+          <span class="skill-badge matched">{{ skill }}</span>
+        {% else %}
+          <p style="color: var(--text-muted); font-size: 0.85rem;">No skills listed. Add skills to improve recommendation matching.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-size: 1.05rem; margin-bottom: 0.5rem;">Resume</h3>
+      {% if profile.resume_filename %}
+        <p style="color: var(--text-primary); font-size: 0.9rem;">
+          Attached file: <strong>{{ profile.resume_filename }}</strong>
+        </p>
+      {% else %}
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.75rem;">No resume uploaded yet.</p>
+      {% endif %}
+      <a href="{{ url_for('profile.upload_resume') }}" class="btn btn-outline btn-sm" style="margin-top: 0.5rem;">Upload Resume (PDF/DOCX)</a>
+    </div>
+  </div>
+
+  {% if resume_analysis %}
+  <div class="glass-panel" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <div>
+        <h2 style="font-size:1.2rem;">Resume score: {{ resume_analysis.overall_score }}/100 <span style="color:var(--primary);">({{ resume_analysis.grade }})</span></h2>
+        <p style="color:var(--text-secondary); font-size:0.85rem;">{{ resume_analysis.word_count }} words &middot; {{ resume_analysis.skills_found|length }} skills &middot; {{ resume_analysis.bullet_count }} bullet points</p>
+      </div>
+      <div class="progress-bar-container" style="max-width:260px; flex:1; min-width:180px;" role="progressbar" aria-valuenow="{{ resume_analysis.overall_score }}" aria-valuemin="0" aria-valuemax="100" aria-label="Resume score">
+        <div class="progress-bar-fill" style="width: {{ resume_analysis.overall_score }}%;"></div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:0.75rem; margin-bottom:1.25rem;">
+      {% for cat in resume_analysis.categories %}
+      <div style="background: var(--bg-primary); border:1px solid var(--border-color); border-radius:10px; padding:0.9rem;">
+        <p style="font-weight:700; font-size:0.9rem;">{{ cat.name }}</p>
+        <p style="color:var(--primary); font-weight:700;">{{ cat.score }}/{{ cat.max }}</p>
+        <ul style="list-style:none; padding:0; margin-top:0.5rem; font-size:0.8rem; color:var(--text-secondary);">
+          {% for c in cat.checks %}
+          <li>{{ 'Done —' if c.passed else 'Todo —' }} {{ c.label }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div style="border-top:1px solid var(--border-color); margin-top:1.25rem; padding-top:1rem;">
+      <form method="POST" action="{{ url_for('profile.rewrite_resume_bullets') }}" style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+        {% if target_jobs %}
+        <label class="sr-only" for="target_job_id">Tailor to target job</label>
+        <select id="target_job_id" name="target_job_id" class="form-control" style="width:auto; max-width:280px; padding:0.42rem 0.75rem; font-size:0.82rem;">
+          <option value="">General resume polish</option>
+          {% for tj in target_jobs %}
+          <option value="{{ tj.id }}" {% if selected_job_id == tj.id %}selected{% endif %}>Tailor for: {{ tj.job_title[:36] }}</option>
+          {% endfor %}
+        </select>
+        {% endif %}
+        <button type="submit" class="btn btn-primary btn-sm">Rewrite weakest bullets with AI</button>
+        <span style="font-size:0.78rem; color:var(--text-muted);">Polishes weak bullets with AI while keeping your facts truthful.</span>
+      </form>
+
+      {% if bullets_message %}
+        <p style="font-size:0.83rem; color:var(--text-secondary); margin-top:0.75rem;">{{ bullets_message }}</p>
+      {% endif %}
+
+      {% if bullets %}
+        <div style="margin-top:1rem; display:grid; gap:0.75rem;">
+          {% for b in bullets %}
+          <div style="background: var(--bg-primary); border:1px solid var(--border-color); border-radius:10px; padding:0.9rem; display:flex; justify-content:space-between; gap:0.75rem; align-items:flex-start;">
+            <div>
+              <p style="font-size:0.8rem; color:var(--text-muted); text-decoration:line-through;">{{ b.before }}</p>
+              <p style="font-size:0.88rem; margin-top:0.4rem; font-weight:500;">{{ b.after }}</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="navigator.clipboard.writeText({{ b.after|tojson }}); this.textContent='Copied ✓';">Copy</button>
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:1rem; margin-top:1.25rem;">
+      <div>
+        <h3 style="font-size:0.9rem; margin-bottom:0.5rem;">Strengths</h3>
+        <ul style="font-size:0.85rem; color:var(--text-secondary); padding-left:1.1rem;">
+          {% for s in resume_analysis.strengths %}<li>{{ s }}</li>{% else %}<li>No strengths detected yet.</li>{% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h3 style="font-size:0.9rem; margin-bottom:0.5rem;">Fix these</h3>
+        <ul style="font-size:0.85rem; color:var(--text-secondary); padding-left:1.1rem;">
+          {% for i in resume_analysis.issues %}<li>{{ i }}</li>{% else %}<li>No critical issues.</li>{% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h3 style="font-size:0.9rem; margin-bottom:0.5rem;">Suggestions</h3>
+        <ul style="font-size:0.85rem; color:var(--text-secondary); padding-left:1.1rem;">
+          {% for s in resume_analysis.suggestions %}<li>{{ s }}</li>{% else %}<li>Resume looks solid.</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="glass-panel" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+    <h2 style="font-size:1.2rem;">Resume score</h2>
+    <p style="color:var(--text-secondary); font-size:0.88rem; margin-top:0.4rem;">
+      {% if profile.resume_filename %}
+        We saved <strong>{{ profile.resume_filename }}</strong> but couldn't read any text from it.
+        That usually means the file is a scan or an image-only PDF. Re-upload a text-based PDF, DOCX or TXT to get your ATS score.
+      {% else %}
+        Upload your resume to get an ATS score out of 100 — with a section-by-section breakdown,
+        the issues to fix, and the skills we detected. Your job matches improve at the same time.
+      {% endif %}
+    </p>
+    <a href="{{ url_for('profile.upload_resume') }}" class="btn btn-primary btn-sm" style="margin-top:0.9rem;">
+      {% if profile.resume_filename %}Re-upload resume{% else %}Upload resume{% endif %}
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

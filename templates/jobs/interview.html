@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Interview Prep - {{ job.job_title }}{% endblock %}
+{% block content %}
+<div style="max-width: 840px; margin: 0 auto;">
+  <a href="{{ url_for('jobs.details', job_id=job.id) }}" class="btn btn-outline btn-sm">&larr; Back to job</a>
+  <div class="page-header" style="margin-top:1rem;">
+    <h1 class="page-title">Interview prep & AI simulator: {{ job.job_title }}</h1>
+    <p class="page-subtitle">{{ job_company(job) or job.job_title }} — practice your answers and get instant STAR feedback.</p>
+  </div>
+  <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+    {% for b in badges %}<span class="skill-badge">{{ b.label }}</span>{% endfor %}
+    <span class="ai-badge">{% if ai_source == 'gemini' %}AI Questions &amp; Scoring{% else %}Curated question bank{% endif %}</span>
+  </div>
+
+  <div class="glass-panel" style="padding:1.25rem; margin-bottom:1rem;">
+    <h2 style="font-size:1rem; margin-bottom:0.6rem;">General questions</h2>
+    {% for q, tip in general %}
+    <div style="padding:0.75rem 0; border-top:1px solid var(--border-color);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:0.93rem;">{{ q }}</strong>
+          <p style="font-size:0.83rem; color:var(--text-secondary); margin-top:0.2rem;">{{ tip }}</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="togglePractice('gen-{{ loop.index }}')">Practice Answer</button>
+      </div>
+      <div id="practice-gen-{{ loop.index }}" class="qa-practice-box" hidden>
+        <textarea id="ans-gen-{{ loop.index }}" class="form-control" rows="3" placeholder="Draft your STAR answer (Situation, Task, Action, Result)..." style="font-size:0.86rem;"></textarea>
+        <div style="margin-top:0.5rem; display:flex; gap:0.5rem; align-items:center;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="scoreAnswer('gen-{{ loop.index }}', {{ q|tojson }}, this)">Evaluate with AI</button>
+        </div>
+        <div id="fb-gen-{{ loop.index }}" style="margin-top:0.75rem;" hidden></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="glass-panel" style="padding:1.25rem;">
+    <h2 style="font-size:1rem; margin-bottom:0.6rem;">Role-specific questions</h2>
+    {% for item in skill_qa %}
+    <div style="padding:0.75rem 0; border-top:1px solid var(--border-color);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; flex-wrap:wrap;">
+        <div>
+          <span class="job-category-badge">{{ item.skill }}</span>
+          <p style="margin-top:0.35rem;"><strong style="font-size:0.93rem;">{{ item.question }}</strong></p>
+          <p style="font-size:0.83rem; color:var(--text-secondary); margin-top:0.2rem;">{{ item.tip }}</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="togglePractice('role-{{ loop.index }}')">Practice Answer</button>
+      </div>
+      <div id="practice-role-{{ loop.index }}" class="qa-practice-box" hidden>
+        <textarea id="ans-role-{{ loop.index }}" class="form-control" rows="3" placeholder="Explain your technical approach, trade-offs, and a real project example..." style="font-size:0.86rem;"></textarea>
+        <div style="margin-top:0.5rem; display:flex; gap:0.5rem; align-items:center;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="scoreAnswer('role-{{ loop.index }}', {{ item.question|tojson }}, this)">Evaluate with AI</button>
+        </div>
+        <div id="fb-role-{{ loop.index }}" style="margin-top:0.75rem;" hidden></div>
+      </div>
+    </div>
+    {% else %}
+    <p style="font-size:0.85rem; color:var(--text-muted);">No skill-specific questions for this role.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePractice(key) {
+  const box = document.getElementById('practice-' + key);
+  if (box) box.hidden = !box.hidden;
+}
+
+async function scoreAnswer(key, question, btn) {
+  const answer = document.getElementById('ans-' + key).value.trim();
+  const out = document.getElementById('fb-' + key);
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  if (!answer) {
+    out.hidden = false;
+    out.innerHTML = '<p style="font-size:0.83rem; color:var(--text-secondary);">Write your answer above first.</p>';
+    return;
+  }
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Scoring...';
+  try {
+    const resp = await fetch("{{ url_for('jobs.interview_feedback', job_id=job.id) }}", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question, answer })
+    });
+    const d = await resp.json();
+    const tone = d.score >= 8 ? 'match-high' : 'match-medium';
+    out.hidden = false;
+    out.innerHTML = `
+      <div style="border-top:1px solid var(--border-color); padding-top:0.65rem;">
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; margin-bottom:0.5rem;">
+          <span class="match-score-badge ${tone}">${d.score}/10</span>
+          <strong style="font-size:0.88rem;">${esc(d.verdict)}</strong>
+          <span class="skill-badge">${d.source === 'gemini' ? 'AI Coach' : 'STAR Analyzer'}</span>
+        </div>
+        ${(d.strengths || []).length ? `<p style="font-size:0.82rem; margin-bottom:0.35rem;"><strong>Strengths:</strong> ${d.strengths.map(esc).join(' • ')}</p>` : ''}
+        ${(d.improvements || []).length ? `<p style="font-size:0.82rem; margin-bottom:0.35rem;"><strong>To sharpen:</strong> ${d.improvements.map(esc).join(' • ')}</p>` : ''}
+        ${d.sample_upgrade ? `<p style="font-size:0.82rem; color:var(--text-secondary); margin-top:0.4rem;"><strong>Model upgrade:</strong> ${esc(d.sample_upgrade)}</p>` : ''}
+      </div>`;
+  } catch (e) {
+    out.hidden = false;
+    out.innerHTML = '<p style="font-size:0.83rem; color:var(--text-secondary);">Could not evaluate answer right now.</p>';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Evaluate with AI';
+  }
+}
+</script>
+{% endblock %}

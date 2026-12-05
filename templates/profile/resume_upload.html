@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Resume - JobMatch AI{% endblock %}
+
+{% block content %}
+<div class="glass-panel" style="max-width: 600px; margin: 2rem auto; padding: 2rem; text-align: center;">
+  <h1 class="page-title">Upload your resume</h1>
+  <p class="page-subtitle" style="text-align:center; margin: 0.4rem auto 1.5rem;">
+    We extract skills, score ATS readiness, and refresh your matches.
+  </p>
+
+  <form data-loading="Analyzing resume..." method="POST" action="{{ url_for('profile.upload_resume') }}" enctype="multipart/form-data">
+    <div style="border: 2px dashed var(--border-color); border-radius: var(--radius-lg); padding: 2rem 1.25rem; margin-bottom: 1.25rem; cursor: pointer; background: var(--bg-primary);" onclick="document.querySelector('#resume-input').click()" role="button" tabindex="0" aria-label="Select resume file" onkeydown="if(event.key==='Enter')document.querySelector('#resume-input').click()">
+      <p style="font-weight: 700; margin-bottom: 0.25rem;">Select file or drag and drop</p>
+      <p style="font-size: 0.82rem; color: var(--text-muted);">PDF, DOCX, or TXT — max 16 MB</p>
+      <input type="file" id="resume-input" name="resume" accept=".pdf,.docx,.txt" style="display: none;" required aria-label="Resume file" />
+      <p id="file-name-display" style="margin-top: 0.75rem; color: var(--primary); font-weight: 700;"></p>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Upload and analyze</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}

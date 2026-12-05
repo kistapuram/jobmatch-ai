@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up - JobMatch AI{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <aside class="auth-aside">
+    <h2>Know where you stand before you apply.</h2>
+    <ul>
+      <li><strong>Matches that explain themselves</strong>See the skills you have and the ones you are missing.</li>
+      <li><strong>A scored resume</strong>Specific fixes across five areas.</li>
+      <li><strong>One place to track</strong>Follow each application from applied to offer.</li>
+    </ul>
+  </aside>
+  <section class="auth-main">
+    <h1>Create your account</h1>
+    <p>Add your resume afterwards to get your first matches.</p>
+
+    <form id="register-form" method="POST" action="{{ url_for('auth.register') }}" data-loading="Creating account...">
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input type="text" id="username" name="username" class="form-control" required autocomplete="username" value="{{ request.form.get('username', '') }}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="email">Email address</label>
+        <input type="email" id="email" name="email" class="form-control" required autocomplete="email" value="{{ request.form.get('email', '') }}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="password-field">
+          <input type="password" id="password" name="password" class="form-control" required autocomplete="new-password" minlength="6" />
+          <button type="button" data-toggle-password="password">Show</button>
+        </div>
+        <small class="form-hint">At least 6 characters.</small>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="confirm_password">Confirm password</label>
+        <div class="password-field">
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control" required autocomplete="new-password" minlength="6" />
+          <button type="button" data-toggle-password="confirm_password">Show</button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+
+    <p class="auth-foot">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ user.username }} - Public Profile{% endblock %}
+{% block content %}
+<div class="glass-panel" style="max-width: 640px; margin: 2rem auto; padding: 2rem; text-align:center;">
+  <div class="company-logo" style="width:64px; height:64px; font-size:1.6rem; margin:0 auto 0.75rem;">{{ user.username[0].upper() }}</div>
+  <h1 style="font-size:1.4rem;">{{ profile.full_name or user.username }}</h1>
+  <p style="color:var(--primary); font-weight:700;">{{ profile.title or 'Job Seeker' }}</p>
+  <p style="color:var(--text-secondary); font-size:0.85rem;">{{ profile.location or '' }}{% if profile.experience_years %} • {{ profile.experience_years }} yrs{% endif %}</p>
+  <div class="skills-list" style="justify-content:center; margin-top:1rem;">{% for s in profile.get_skills_list()[:10] %}<span class="skill-badge matched">{{ s }}</span>{% endfor %}</div>
+  <p style="font-size:0.8rem; color:var(--text-muted); margin-top:1.25rem;">Shared via JobMatch AI</p>
+</div>
+{% endblock %}

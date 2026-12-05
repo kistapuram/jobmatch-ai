@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Cover Letter - {{ job.job_title }}{% endblock %}
+{% block content %}
+<div style="max-width: 780px; margin: 0 auto;">
+  <a href="{{ url_for('jobs.details', job_id=job.id) }}" class="btn btn-outline btn-sm">&larr; Back to job</a>
+  <div class="page-header" style="margin-top:1rem;">
+    <h1 class="page-title">Cover letter for {{ job.job_title }}</h1>
+    <p class="page-subtitle">{{ job_company(job) or job.job_title }} — choose a tone, edit inline, copy, or download.</p>
+    <span class="ai-badge" style="margin-top:0.5rem;">
+      {% if ai_source == 'gemini' %}Written by AI{% else %}Smart Template Draft{% endif %}
+    </span>
+  </div>
+
+  <div class="glass-panel" style="padding:1.25rem; margin-bottom:1rem;">
+    <form method="POST" action="{{ url_for('jobs.cover_letter', job_id=job.id) }}">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="tone">Writing tone</label>
+          <select id="tone" name="tone" class="form-control">
+            {% for t in tones or ['professional', 'enthusiastic', 'concise', 'executive'] %}
+              <option value="{{ t }}" {% if tone == t %}selected{% endif %}>{{ t|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cover_note">Extra point to highlight (optional)</label>
+          <input id="cover_note" name="cover_note" class="form-control" value="{{ note or '' }}" placeholder="e.g. 3 years with Flask, led cloud migration..." />
+        </div>
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button type="submit" class="btn btn-primary btn-sm">Regenerate</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="copyLetter(this)">Copy letter</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="downloadLetter()">Download .txt</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="glass-panel" style="padding:1.5rem;">
+    <label class="form-label" for="letter">Editable Draft</label>
+    <textarea id="letter" class="form-control" rows="15" style="line-height:1.7; font-size:0.93rem;">{{ letter }}</textarea>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyLetter(btn) {
+  const val = document.getElementById('letter').value;
+  navigator.clipboard.writeText(val);
+  btn.textContent = 'Copied ✓';
+  setTimeout(() => btn.textContent = 'Copy letter', 2000);
+}
+function downloadLetter() {
+  const val = document.getElementById('letter').value;
+  const blob = new Blob([val], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = "cover_letter_{{ job.id }}.txt";
+  a.click();
+}
+</script>
+{% endblock %}

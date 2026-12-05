@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us - JobMatch AI{% endblock %}
+
+{% block content %}
+<div class="glass-panel" style="padding: 2rem; max-width: 800px; margin: 2rem auto;">
+  <h1 class="page-title">About JobMatch AI</h1>
+  <p class="page-subtitle" style="margin-bottom: 1.25rem;">
+    A content-based job recommendation system that connects you to relevant roles with skill matching, resume scoring, and learning paths.
+  </p>
+  
+  <h2 style="font-size:1.05rem; margin-bottom: 0.5rem;">How it works</h2>
+  <p style="color: var(--text-secondary); margin-bottom: 1.25rem; font-size:0.92rem;">
+    An intelligent semantic and skill-matching engine compares your resume and profile skills against job postings to return personalized match scores and skill-gap insights.
+  </p>
+
+  <h2 style="font-size:1.05rem; margin-bottom: 0.5rem;">What you get</h2>
+  <ul style="color: var(--text-secondary); padding-left: 1.25rem; margin-bottom: 1.5rem; line-height: 1.8; font-size:0.92rem;">
+    <li>Resume upload with ATS score and fixes</li>
+    <li>Skill overlap analysis per role</li>
+    <li>Ranked learning path for missing skills</li>
+    <li>Save jobs and track applications</li>
+  </ul>
+
+  <a href="{{ url_for('main.index') }}" class="btn btn-outline">Back to home</a>
+</div>
+{% endblock %}

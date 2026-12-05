@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Jobs - JobMatch AI{% endblock %}
+
+{% block content %}
+<div class="list-narrow">
+  <div class="page-header" style="display:flex; justify-content:space-between; align-items:end; gap:1rem; flex-wrap:wrap;">
+    <div>
+      <h1 class="page-title">Browse jobs</h1>
+      <p class="page-subtitle">{{ pagination.total }} open role{{ '' if pagination.total == 1 else 's' }}. Search by title, skill or keyword.</p>
+    </div>
+    {% if current_user.is_authenticated %}
+    <form method="POST" action="{{ url_for('jobs.refresh') }}" style="display:flex; gap:0.5rem; align-items:center;">
+      <label class="sr-only" for="refresh-source">Source</label>
+      <select id="refresh-source" name="source" class="form-control" style="width:auto;">
+        <option value="all">All Sources</option>
+        <option value="hyderabad">Hyderabad only</option>
+        <option value="india">India (all cities)</option>
+        <option value="remotive">Remote Global</option>
+        <option value="arbeitnow">Europe &amp; Remote</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Fetch new jobs</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="glass-panel" style="padding: 1rem; margin-bottom: 1.5rem;">
+    <form method="GET" action="{{ url_for('jobs.index') }}" role="search" class="jobs-filter-grid">
+      <label class="sr-only" for="job-q">Search jobs</label>
+      <input type="search" id="job-q" name="q" class="form-control" placeholder="Search title, skills, company..." value="{{ search_query }}" />
+      <label class="sr-only" for="job-cat">Category</label>
+      <select id="job-cat" name="category" class="form-control">
+        <option value="all">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat | category_label }}</option>
+        {% endfor %}
+      </select>
+      <label class="sr-only" for="job-loc">Location</label>
+      <select id="job-loc" name="location" class="form-control">
+        <option value="all">All Locations</option>
+        <option value="remote" {% if selected_location == 'remote' %}selected{% endif %}>Remote only</option>
+        <option value="Hyderabad" {% if selected_location == 'Hyderabad' %}selected{% endif %}>Hyderabad</option>
+        <option value="India" {% if selected_location == 'India' %}selected{% endif %}>India (all cities)</option>
+        {% for loc in locations %}
+          <option value="{{ loc }}" {% if selected_location == loc %}selected{% endif %}>{{ loc[:40] }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+    {% if selected_location != 'all' or selected_category != 'all' or search_query %}
+    <div style="margin-top:0.6rem; display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; font-size:0.82rem; color:var(--text-secondary);">
+      <span>Filters:</span>
+      {% if search_query %}<span class="skill-badge">“{{ search_query }}”</span>{% endif %}
+      {% if selected_category != 'all' %}<span class="skill-badge">{{ selected_category | category_label }}</span>{% endif %}
+      {% if selected_location != 'all' %}<span class="skill-badge">{{ selected_location }}</span>{% endif %}
+      <a href="{{ url_for('jobs.index') }}" class="btn btn-outline btn-sm">Clear</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="job-grid">
+    {% for job in pagination.items %}
+      {% include 'components/job_card.html' %}
+    {% else %}
+      <div class="glass-panel empty-state">
+        <h3>No jobs match these filters</h3>
+        <p>Try a broader search term or remove a filter.</p>
+        <a href="{{ url_for('jobs.index') }}" class="btn btn-primary btn-sm">Clear filters</a>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if pagination.pages > 1 %}
+    <nav class="pager" aria-label="Pagination">
+      {% if pagination.has_prev %}<a href="{{ url_for('jobs.index', page=pagination.prev_num, category=selected_category, q=search_query, location=selected_location) }}" class="btn btn-outline btn-sm">Previous</a>{% endif %}
+      <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+      {% if pagination.has_next %}<a href="{{ url_for('jobs.index', page=pagination.next_num, category=selected_category, q=search_query, location=selected_location) }}" class="btn btn-outline btn-sm">Next</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

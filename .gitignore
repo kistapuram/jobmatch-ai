@@ -1,0 +1,30 @@
+# Python & Environment
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.env
+
+# Database & SQLite
+instance/
+
+# File Uploads
+uploads/resumes/*
+uploads/**/*.pdf
+uploads/**/*.docx
+!uploads/resumes/.gitkeep
+
+# ML Model Pickles (rebuilt automatically on boot / train-model)
+models/*.pkl
+!models/.gitkeep
+
+# Oversized notebook datasets (>100MB GitHub limit; app seeds from data/raw/all_job_post.csv)
+data/processed/*.csv
+data/raw/resume_data.csv
+
+# IDEs & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

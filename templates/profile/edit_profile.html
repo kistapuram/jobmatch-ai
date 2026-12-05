@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - JobMatch AI{% endblock %}
+
+{% block content %}
+<div class="glass-panel" style="max-width: 700px; margin: 2rem auto; padding: 2rem;">
+  <h2 class="page-title" style="margin-bottom:0.25rem;">Edit profile</h2>
+  <p class="page-subtitle" style="margin-bottom:1.25rem;">Keep this current — it powers your match scores.</p>
+
+  <form method="POST" action="{{ url_for('profile.edit') }}">
+    <div class="form-group">
+      <label class="form-label" for="full_name">Full Name</label>
+      <input type="text" id="full_name" name="full_name" class="form-control" value="{{ profile.full_name or '' }}" placeholder="Alex Smith" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="title">Professional Headline / Title</label>
+      <input type="text" id="title" name="title" class="form-control" value="{{ profile.title or '' }}" placeholder="Senior Software Engineer" />
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label" for="location">Location</label>
+        <input type="text" id="location" name="location" class="form-control" value="{{ profile.location or '' }}" placeholder="San Francisco, CA / Remote" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="experience_years">Years of Experience</label>
+        <input type="number" id="experience_years" name="experience_years" class="form-control" min="0" max="40" value="{{ profile.experience_years or 0 }}" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="education">Highest Degree / Education</label>
+      <input type="text" id="education" name="education" class="form-control" value="{{ profile.education or '' }}" placeholder="B.S. in Computer Science" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="skills">Skills (Comma-separated)</label>
+      <textarea id="skills" name="skills" class="form-control" rows="3" placeholder="Python, Machine Learning, SQL, Flask, AWS, Docker">{{ profile.get_skills_list()|join(', ') }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem; gap:0.5rem; flex-wrap:wrap;">
+        <label class="form-label" for="bio" style="margin-bottom:0;">Professional Summary / Bio</label>
+        <button type="button" id="ai-bio-btn" class="btn btn-outline btn-sm" onclick="draftBio()">Draft with AI</button>
+      </div>
+      <textarea id="bio" name="bio" class="form-control" rows="4" placeholder="Experienced developer specializing in AI systems, backend microservices...">{{ profile.bio or '' }}</textarea>
+    </div>
+
+    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+      <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+      <a href="{{ url_for('profile.index') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function draftBio() {
+  const btn = document.getElementById('ai-bio-btn');
+  const box = document.getElementById('bio');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Drafting...';
+  try {
+    const resp = await fetch("{{ url_for('profile.generate_bio') }}", { method: 'POST' });
+    const d = await resp.json();
+    if (d.bio) box.value = d.bio;
+    btn.textContent = d.source === 'gemini' ? 'Drafted with AI' : 'Drafted';
+  } catch (e) {
+    btn.textContent = 'Draft with AI';
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+{% endblock %}
