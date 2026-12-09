@@ -22,8 +22,12 @@ class Config:
     # Database configuration (supports Render Postgres postgres:// -> postgresql:// and SQLite)
     DB_PATH = os.path.abspath(os.path.join(INSTANCE_DIR, 'application.db')).replace('\\', '/')
     _db_url = (os.environ.get('DATABASE_URL') or f'sqlite:///{DB_PATH}').strip()
-    if _db_url.startswith('postgres://'):
-        _db_url = 'postgresql://' + _db_url[len('postgres://'):]
+    # Name the installed driver (psycopg2): newer SQLAlchemy would otherwise pick
+    # psycopg 3 for a plain postgresql:// URL and fail to start.
+    for _prefix in ('postgres://', 'postgresql://'):
+        if _db_url.startswith(_prefix):
+            _db_url = 'postgresql+psycopg2://' + _db_url[len(_prefix):]
+            break
     if _db_url.startswith('sqlite:///') and not os.path.isabs(_db_url[len('sqlite:///'):]):
         # A relative sqlite path in .env only works when the process happens to
         # start in the project root. Anchor it to the project instead.
