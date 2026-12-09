@@ -1,5 +1,7 @@
 # JobMatch AI — Intelligent Job Recommendation & Career Coaching Platform
 
+[![live demo](https://img.shields.io/badge/live%20demo-online-2ea44f?style=flat-square)](https://job-recommendation-system-dgfl.onrender.com) ![python](https://img.shields.io/badge/python-3.11-3776AB?style=flat-square&logo=python&logoColor=white) ![flask](https://img.shields.io/badge/flask-web%20app-000000?style=flat-square&logo=flask&logoColor=white) ![scikit--learn](https://img.shields.io/badge/scikit--learn-TF--IDF-F7931E?style=flat-square&logo=scikitlearn&logoColor=white) ![gemini](https://img.shields.io/badge/gemini-AI-4285F4?style=flat-square&logo=googlegemini&logoColor=white)
+
 **Live demo:** <https://job-recommendation-system-dgfl.onrender.com>
 
 *Hosted on a free plan: the first visit after a quiet spell can take up to a minute. Use **Try Live Demo** on the home page to explore with a sample candidate.*
@@ -7,6 +9,17 @@
 An end-to-end AI job matching, ATS resume analysis, and career-coaching web application built with **Flask**, **SQLAlchemy**, **Scikit-Learn** (TF-IDF + Cosine Similarity), **Three.js**, and **Google Gemini AI**.
 
 ---
+
+## Screenshots
+
+<p align="center"><a href="https://job-recommendation-system-dgfl.onrender.com"><img src="docs/screenshots/01-home.png" alt="JobMatch AI home page" width="880"></a></p>
+
+<table>
+<tr><td width="50%" valign="top"><a href="docs/screenshots/02-resume-ats.png"><img src="docs/screenshots/02-resume-ats.png" alt="Profile and resume score"></a><br><sub><b>Profile and resume score</b>. Skills, a 100-point ATS resume score and what to fix.</sub></td><td width="50%" valign="top"><a href="docs/screenshots/04-mock-interview.png"><img src="docs/screenshots/04-mock-interview.png" alt="Interview practice"></a><br><sub><b>Interview practice</b>. Role-specific questions with STAR-style feedback.</sub></td></tr>
+<tr><td width="50%" valign="top"><a href="docs/screenshots/03-tracker.png"><img src="docs/screenshots/03-tracker.png" alt="Application tracker"></a><br><sub><b>Application tracker</b>. Applied, reviewing, interview, offer and rejected stages.</sub></td><td></td></tr>
+</table>
+
+<sub>Screenshots use the Try Live Demo candidate profile.</sub>
 
 ## Key Capabilities
 
