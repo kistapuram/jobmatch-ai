@@ -57,11 +57,14 @@ def seed_jobs(app):
         return 0
 
     count = 0
+    # One query for the ids already stored, instead of one lookup per CSV row:
+    # on a hosted database each lookup is a network round trip.
+    existing_ids = {row[0] for row in db.session.query(Job.external_job_id).all()}
     with open(csv_path, 'r', encoding='utf-8', errors='ignore') as f:
         reader = csv.DictReader(f)
         for row in reader:
             ext_id = row.get('job_id')
-            if ext_id and Job.query.filter_by(external_job_id=ext_id).first():
+            if ext_id and ext_id in existing_ids:
                 continue
 
             title = clean_mojibake((row.get('job_title') or 'Software Specialist').strip())
@@ -81,6 +84,8 @@ def seed_jobs(app):
                 job_description=desc,
                 job_skill_set=skill_raw,
             ))
+            if ext_id:
+                existing_ids.add(ext_id)
             count += 1
             if count % 100 == 0:
                 db.session.commit()
