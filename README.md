@@ -1,5 +1,9 @@
 # JobMatch AI — Intelligent Job Recommendation & Career Coaching Platform
 
+**Live demo:** <https://job-recommendation-system-dgfl.onrender.com>
+
+*Hosted on a free plan: the first visit after a quiet spell can take up to a minute. Use **Try Live Demo** on the home page to explore with a sample candidate.*
+
 An end-to-end AI job matching, ATS resume analysis, and career-coaching web application built with **Flask**, **SQLAlchemy**, **Scikit-Learn** (TF-IDF + Cosine Similarity), **Three.js**, and **Google Gemini AI**.
 
 ---
